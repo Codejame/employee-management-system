@@ -10,6 +10,9 @@ const ALLOWED_SORT_FIELDS = [
   'createdAt',
 ];
 
+// Escape regex special characters to prevent ReDoS / invalid regex errors
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // @desc    Get all employees (supports search, filter, sort, pagination)
 // @route   GET /api/employees?search=&department=&designation=&sortBy=&order=&page=&limit=
 // @access  Private
@@ -27,14 +30,14 @@ const getEmployees = async (req, res, next) => {
 
     // Build filter query
     const query = {};
-    if (search) {
-      query.fullName = { $regex: search, $options: 'i' };
+    if (search && String(search).trim()) {
+      query.fullName = { $regex: escapeRegex(String(search).trim()), $options: 'i' };
     }
-    if (department) {
-      query.department = { $regex: `^${department}$`, $options: 'i' };
+    if (department && String(department).trim()) {
+      query.department = { $regex: `^${escapeRegex(String(department).trim())}$`, $options: 'i' };
     }
-    if (designation) {
-      query.designation = { $regex: `^${designation}$`, $options: 'i' };
+    if (designation && String(designation).trim()) {
+      query.designation = { $regex: `^${escapeRegex(String(designation).trim())}$`, $options: 'i' };
     }
 
     // Validate sort field, default to createdAt if invalid
@@ -112,12 +115,16 @@ const createEmployee = async (req, res, next) => {
   try {
     const { fullName, email, mobileNumber, department, designation, joiningDate } = req.body;
 
+    if (joiningDate && Number.isNaN(Date.parse(joiningDate))) {
+      return res.status(400).json({ message: 'Please provide a valid joining date' });
+    }
+
     const employee = await Employee.create({
-      fullName,
-      email,
-      mobileNumber,
-      department,
-      designation,
+      fullName: typeof fullName === 'string' ? fullName.trim() : fullName,
+      email: typeof email === 'string' ? email.trim().toLowerCase() : email,
+      mobileNumber: typeof mobileNumber === 'string' ? mobileNumber.trim() : mobileNumber,
+      department: typeof department === 'string' ? department.trim() : department,
+      designation: typeof designation === 'string' ? designation.trim() : designation,
       joiningDate,
       createdBy: req.user._id,
     });
@@ -140,12 +147,16 @@ const updateEmployee = async (req, res, next) => {
 
     const { fullName, email, mobileNumber, department, designation, joiningDate } = req.body;
 
-    employee.fullName = fullName ?? employee.fullName;
-    employee.email = email ?? employee.email;
-    employee.mobileNumber = mobileNumber ?? employee.mobileNumber;
-    employee.department = department ?? employee.department;
-    employee.designation = designation ?? employee.designation;
-    employee.joiningDate = joiningDate ?? employee.joiningDate;
+    if (joiningDate !== undefined && joiningDate !== null && joiningDate !== '' && Number.isNaN(Date.parse(joiningDate))) {
+      return res.status(400).json({ message: 'Please provide a valid joining date' });
+    }
+
+    if (fullName !== undefined) employee.fullName = typeof fullName === 'string' ? fullName.trim() : fullName;
+    if (email !== undefined) employee.email = typeof email === 'string' ? email.trim().toLowerCase() : email;
+    if (mobileNumber !== undefined) employee.mobileNumber = typeof mobileNumber === 'string' ? mobileNumber.trim() : mobileNumber;
+    if (department !== undefined) employee.department = typeof department === 'string' ? department.trim() : department;
+    if (designation !== undefined) employee.designation = typeof designation === 'string' ? designation.trim() : designation;
+    if (joiningDate !== undefined) employee.joiningDate = joiningDate;
 
     const updated = await employee.save();
     res.status(200).json(updated);
