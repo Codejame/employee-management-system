@@ -28,28 +28,41 @@ const EmployeeForm = ({ initialData, onSubmit, onCancel, submitLabel = 'Save' })
   }, [initialData]);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }));
+    }
   };
 
-  const validate = () => {
+  const getTrimmedForm = () => ({
+    fullName: form.fullName.trim(),
+    email: form.email.trim().toLowerCase(),
+    mobileNumber: form.mobileNumber.trim(),
+    department: form.department.trim(),
+    designation: form.designation.trim(),
+    joiningDate: form.joiningDate.trim(),
+  });
+
+  const validate = (values) => {
     const newErrors = {};
-    if (!form.fullName.trim() || form.fullName.trim().length < 2) {
+    if (!values.fullName || values.fullName.length < 2) {
       newErrors.fullName = 'Full name must be at least 2 characters';
     }
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) {
+    if (!/^\S+@\S+\.\S+$/.test(values.email)) {
       newErrors.email = 'Enter a valid email address';
     }
-    if (!/^[0-9]{10}$/.test(form.mobileNumber)) {
+    if (!/^[0-9]{10}$/.test(values.mobileNumber)) {
       newErrors.mobileNumber = 'Mobile number must be exactly 10 digits';
     }
-    if (!form.department.trim()) {
+    if (!values.department) {
       newErrors.department = 'Department is required';
     }
-    if (!form.designation.trim()) {
+    if (!values.designation) {
       newErrors.designation = 'Designation is required';
     }
-    if (!form.joiningDate) {
-      newErrors.joiningDate = 'Joining date is required';
+    if (!values.joiningDate || Number.isNaN(Date.parse(values.joiningDate))) {
+      newErrors.joiningDate = 'Please select a valid joining date';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -57,11 +70,12 @@ const EmployeeForm = ({ initialData, onSubmit, onCancel, submitLabel = 'Save' })
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    const trimmed = getTrimmedForm();
+    if (!validate(trimmed)) return;
 
     setSubmitting(true);
     try {
-      await onSubmit(form);
+      await onSubmit(trimmed);
     } finally {
       setSubmitting(false);
     }
