@@ -26,11 +26,17 @@ const Register = () => {
   }, [user, navigate]);
 
   const validate = () => {
-    if (!name.trim() || !email.trim() || !password.trim()) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName || !trimmedEmail || !password.trim()) {
       setFormError('All fields are required');
       return false;
     }
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (trimmedName.length < 2) {
+      setFormError('Full name must be at least 2 characters');
+      return false;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
       setFormError('Please enter a valid email');
       return false;
     }
@@ -49,7 +55,7 @@ const Register = () => {
     e.preventDefault();
     setFormError('');
     if (!validate()) return;
-    dispatch(registerUser({ name, email, password }));
+    dispatch(registerUser({ name: name.trim(), email: email.trim().toLowerCase(), password }));
   };
 
   const displayError = formError || error;

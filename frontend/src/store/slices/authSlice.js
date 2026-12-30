@@ -1,10 +1,18 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../services/api';
 
-const storedUser = localStorage.getItem('user');
+const loadStoredUser = () => {
+  try {
+    const raw = localStorage.getItem('user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
 
 const initialState = {
-  user: storedUser ? JSON.parse(storedUser) : null,
+  user: loadStoredUser(),
   loading: false,
   error: null,
 };

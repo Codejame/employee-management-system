@@ -24,11 +24,12 @@ const Login = () => {
   }, [user, navigate]);
 
   const validate = () => {
-    if (!email.trim() || !password.trim()) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password.trim()) {
       setFormError('Email and password are required');
       return false;
     }
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
       setFormError('Please enter a valid email');
       return false;
     }
@@ -39,7 +40,7 @@ const Login = () => {
     e.preventDefault();
     setFormError('');
     if (!validate()) return;
-    dispatch(loginUser({ email, password }));
+    dispatch(loginUser({ email: email.trim().toLowerCase(), password }));
   };
 
   const displayError = formError || error;
