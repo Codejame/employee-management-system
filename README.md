@@ -4,7 +4,7 @@ A full-stack Employee Management System built with MongoDB, Express, React, and 
 
 - **Repository (fork/assignment):** https://github.com/Codejame/employee-management-system
 - **Original upstream repository:** https://github.com/ishanshinde738/employee-management-system
-- **Pull Requests:** https://github.com/Codejame/employee-management-system/pulls (see `docs/project-documentation` -> `main`)
+- **Pull Request (Merged):** https://github.com/Codejame/employee-management-system/pull/1 (`docs/project-documentation` -> `main`, merge commit `c7e65cb`)
 
 ---
 

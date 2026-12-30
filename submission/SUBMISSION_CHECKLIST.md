@@ -24,7 +24,7 @@
 - [x] Completed branches merged cleanly into `main` (`--no-ff`, zero conflicts)
 - [x] `main` and feature branches pushed to `origin` (no force push)
 - [x] `.gitignore` excludes `.env`, `node_modules/`, `dist/`, and logs
-- [ ] Pull Request created and merged on GitHub (`docs/project-documentation` -> `main`) — *see final report for current live status*
+- [x] Pull Request created and merged on GitHub: https://github.com/Codejame/employee-management-system/pull/1 (`docs/project-documentation` -> `main`, merge commit `c7e65cb`)
 
 ## Documentation Deliverables
 

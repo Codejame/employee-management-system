@@ -61,11 +61,11 @@ git push -u origin docs/project-documentation
 
 ## 5. Pull Request & Review Workflow
 
+- **Pull Request:** https://github.com/Codejame/employee-management-system/pull/1 (PR #1 — **Merged**, merge commit `c7e65cb`)
 - **Base branch:** `main`
 - **Compare branch:** `docs/project-documentation`
-- **Repository PR page:** https://github.com/Codejame/employee-management-system/pulls
-- **Review:** Verify the diff contains only the intended documentation files (`README.md`, `docs/GIT_WORKFLOW.md`, `docs/PROJECT_SUMMARY.md`, `submission/SUBMISSION_CHECKLIST.md`) with zero secrets.
-- **Merge:** Merge via GitHub Pull Request into `main` using a standard merge commit.
+- **Review:** Verified the diff contained only the 4 intended documentation files (`README.md`, `docs/GIT_WORKFLOW.md`, `docs/PROJECT_SUMMARY.md`, `submission/SUBMISSION_CHECKLIST.md`) with zero secrets.
+- **Merge:** Merged via GitHub Pull Request into `main` using a standard merge commit.
 
 ## 6. Synchronizing Local Repository After Merge
 
