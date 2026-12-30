@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../store/slices/authSlice';
@@ -34,22 +34,29 @@ const EmployeeList = () => {
     deletingId,
   } = useSelector((state) => state.employees);
 
+  const [searchInput, setSearchInput] = useState(search);
+
   useEffect(() => {
     dispatch(fetchFilterOptions());
   }, [dispatch]);
 
   useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
-      dispatch(resetPageToOne());
-    }, 400);
+      if (searchInput !== search) {
+        dispatch(setSearch(searchInput));
+        dispatch(resetPageToOne());
+      }
+    }, 350);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, department, designation]);
+  }, [searchInput, search, dispatch]);
 
   useEffect(() => {
     dispatch(fetchEmployees());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, department, designation, sortBy, order, page]);
+  }, [dispatch, search, department, designation, sortBy, order, page]);
 
   const sortIndicator = (field) => {
     if (sortBy !== field) return '';
@@ -84,12 +91,18 @@ const EmployeeList = () => {
         <input
           type="text"
           placeholder="Search by name..."
-          value={search}
-          onChange={(e) => dispatch(setSearch(e.target.value))}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           className="search-input"
         />
 
-        <select value={department} onChange={(e) => dispatch(setDepartment(e.target.value))}>
+        <select
+          value={department}
+          onChange={(e) => {
+            dispatch(setDepartment(e.target.value));
+            dispatch(resetPageToOne());
+          }}
+        >
           <option value="">All Departments</option>
           {filterOptions.departments.map((d) => (
             <option key={d} value={d}>
@@ -98,7 +111,13 @@ const EmployeeList = () => {
           ))}
         </select>
 
-        <select value={designation} onChange={(e) => dispatch(setDesignation(e.target.value))}>
+        <select
+          value={designation}
+          onChange={(e) => {
+            dispatch(setDesignation(e.target.value));
+            dispatch(resetPageToOne());
+          }}
+        >
           <option value="">All Designations</option>
           {filterOptions.designations.map((d) => (
             <option key={d} value={d}>
@@ -107,8 +126,14 @@ const EmployeeList = () => {
           ))}
         </select>
 
-        {(search || department || designation) && (
-          <button className="btn-secondary" onClick={() => dispatch(clearFilters())}>
+        {(searchInput || department || designation) && (
+          <button
+            className="btn-secondary"
+            onClick={() => {
+              setSearchInput('');
+              dispatch(clearFilters());
+            }}
+          >
             Clear Filters
           </button>
         )}

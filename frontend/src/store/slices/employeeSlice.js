@@ -46,10 +46,16 @@ export const fetchFilterOptions = createAsyncThunk('employees/fetchFilters', asy
 
 export const deleteEmployee = createAsyncThunk(
   'employees/delete',
-  async (id, { dispatch, rejectWithValue }) => {
+  async (id, { dispatch, getState, rejectWithValue }) => {
     try {
       await api.delete(`/employees/${id}`);
-      dispatch(fetchEmployees());
+      const { employees, page } = getState().employees;
+      if (employees.length <= 1 && page > 1) {
+        dispatch(setPage(page - 1));
+      } else {
+        dispatch(fetchEmployees());
+      }
+      dispatch(fetchFilterOptions());
       return id;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || 'Failed to delete employee');
