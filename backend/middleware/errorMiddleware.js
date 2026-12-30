@@ -6,10 +6,15 @@ const errorHandler = (err, req, res, next) => {
   let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
   let message = err.message || 'Server Error';
 
-  // Mongoose bad ObjectId
-  if (err.name === 'CastError' && err.kind === 'ObjectId') {
-    statusCode = 404;
-    message = 'Resource not found';
+  // Mongoose bad ObjectId or invalid cast (e.g. malformed date)
+  if (err.name === 'CastError') {
+    if (err.kind === 'ObjectId') {
+      statusCode = 404;
+      message = 'Resource not found';
+    } else {
+      statusCode = 400;
+      message = `Invalid value for ${err.path}`;
+    }
   }
 
   // Mongoose duplicate key
